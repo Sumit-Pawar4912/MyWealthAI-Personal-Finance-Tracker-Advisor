@@ -1,0 +1,195 @@
+{
+  "platform": "FinSage AI",
+  "generated_at": "2026-12-02T10:45:49.032172+00:00",
+  "models": {
+    "expense_categorizer": {
+      "version": "2.0.0",
+      "algorithm": "TF-IDF + Balanced LogisticRegression",
+      "purpose": "Classify transaction descriptions into 8 standard expense categories",
+      "artifact_filename": "expense_categorizer.joblib",
+      "training_dataset": "expenses_income_summary.csv + curated domain phrases + user feedback",
+      "input_features": [
+        "description_text"
+      ],
+      "metrics": {
+        "accuracy": 0.9275,
+        "precision_macro": 0.9483,
+        "recall_macro": 0.9389,
+        "f1_macro": 0.9402,
+        "test_samples": 193,
+        "classes": [
+          "Food",
+          "Shopping",
+          "Travel",
+          "Healthcare",
+          "Education",
+          "Entertainment",
+          "Bills",
+          "Other"
+        ],
+        "confusion_matrix": [
+          [
+            54,
+            0,
+            0,
+            0,
+            0,
+            0,
+            7,
+            0
+          ],
+          [
+            0,
+            5,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            62,
+            0,
+            0,
+            0,
+            4,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            4,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            6,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            7,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            35,
+            1
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            6
+          ]
+        ],
+        "per_class_f1": {
+          "Bills": 0.8333,
+          "Education": 0.9231,
+          "Entertainment": 1.0,
+          "Food": 0.9391,
+          "Healthcare": 1.0,
+          "Other": 0.8571,
+          "Shopping": 1.0,
+          "Travel": 0.9688
+        }
+      },
+      "trained_at": "2026-12-02T10:45:42.080700+00:00"
+    },
+    "anomaly_detector": {
+      "version": "2.0.0",
+      "algorithm": "StandardScaler + IsolationForest",
+      "purpose": "Detect multivariate spending anomalies in transaction amounts and timing",
+      "artifact_filename": "anomaly_detector.joblib",
+      "training_dataset": "expenses_income_summary.csv (chronological 80/20 split + labeled outlier validation)",
+      "input_features": [
+        "log_amount",
+        "day_of_week",
+        "is_weekend",
+        "day_of_month",
+        "ratio_to_cat_median"
+      ],
+      "metrics": {
+        "precision_on_labeled_val": 0.8393,
+        "recall_on_labeled_val": 0.9792,
+        "f1_on_labeled_val": 0.9038,
+        "train_samples": 806,
+        "val_samples": 240
+      },
+      "trained_at": "2026-12-02T10:45:44.976186+00:00"
+    },
+    "spending_forecaster": {
+      "version": "2.0.0",
+      "algorithm": "GradientBoostingRegressor (Lag & Calendar Time-Series Features)",
+      "purpose": "Forecast weekly and aggregated monthly expenses with residual uncertainty",
+      "artifact_filename": "spending_forecaster.joblib",
+      "training_dataset": "expenses_income_summary.csv weekly chronological aggregates (75/25 temporal split)",
+      "input_features": [
+        "lag1",
+        "lag2",
+        "lag3",
+        "roll3",
+        "prev_tx_count",
+        "month_num"
+      ],
+      "metrics": {
+        "mae": 3162.59,
+        "rmse": 3689.99,
+        "mape": 3.7841,
+        "residual_std": 3218.53,
+        "train_weeks": 47,
+        "test_weeks": 16
+      },
+      "trained_at": "2026-12-02T10:45:45.744587+00:00"
+    },
+    "financial_health": {
+      "version": "2.0.0",
+      "algorithm": "GradientBoostingRegressor",
+      "purpose": "Predict 0-100 AI Financial Health Score with explainable behavioral factor attribution",
+      "artifact_filename": "financial_health.joblib",
+      "training_dataset": "expenses_income_summary.csv monthly behavioral profiles + benchmark wellness profiles",
+      "input_features": [
+        "savings_rate",
+        "expense_ratio",
+        "budget_utilization",
+        "recurring_ratio",
+        "volatility_cv",
+        "discretionary_share"
+      ],
+      "metrics": {
+        "mae": 1.578,
+        "rmse": 2.054,
+        "r2": 0.9899,
+        "train_samples": 253,
+        "test_samples": 64
+      },
+      "trained_at": "2026-12-02T10:45:49.031532+00:00"
+    }
+  }
+}
